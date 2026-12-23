@@ -16,7 +16,7 @@ export async function signIn(page: Page, key = 'e2e-key'): Promise<void> {
 
 /** Load the starter Studio-owned resources through the command palette. */
 export async function loadStarter(page: Page): Promise<void> {
-  await page.goto('/traces');
+  await page.goto('/#/traces');
   await expect(page.getByRole('heading', { level: 1, name: 'Traces & Threads' })).toBeVisible();
   await page.keyboard.press('Control+k');
   const input = page.getByRole('combobox', { name: 'Search commands' });

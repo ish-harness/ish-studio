@@ -44,7 +44,7 @@ export default defineConfig({
     },
     {
       command: `npm run build && npx vite preview --host 127.0.0.1 --port ${PORT}`,
-      url: `${BASE_URL}/traces`,
+      url: `${BASE_URL}/`,
       reuseExistingServer: true,
       timeout: 180_000,
       env: { ISH_SERVER_URL: 'http://127.0.0.1:8080' },

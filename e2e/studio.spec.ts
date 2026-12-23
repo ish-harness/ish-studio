@@ -9,7 +9,7 @@ test.describe('ISH Studio end-to-end', () => {
 
   test('connect screen rejects an empty key and accepts a valid one', async ({ page }) => {
     await signIn(page, '');
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await expect(page.getByRole('heading', { name: 'Connect to ish-server' })).toBeVisible();
     const connect = page.getByRole('button', { name: 'Connect' });
     await expect(connect).toBeDisabled();
@@ -22,24 +22,24 @@ test.describe('ISH Studio end-to-end', () => {
   test('starter content is loaded from the command palette across pages', async ({ page }) => {
     await loadStarter(page);
 
-    await page.goto('/datasets?dataset=ds_support_qa');
+    await page.goto('/#/datasets?dataset=ds_support_qa');
     await expect(page.getByText('Support QA golden set').first()).toBeVisible();
     await expect(page.getByText('Why was I charged $19 today?')).toBeVisible();
 
-    await page.goto('/prompts?prompt=prompt_support_reply');
+    await page.goto('/#/prompts?prompt=prompt_support_reply');
     await heading(page, 'Prompts');
     await expect(page.getByText('support-reply', { exact: true }).first()).toBeVisible();
 
-    await page.goto('/evaluators');
+    await page.goto('/#/evaluators');
     await expect(page.getByText('Correctness (LLM judge)')).toBeVisible();
     await expect(page.getByText('Tone guard (code)')).toBeVisible();
 
-    await page.goto('/dashboards?dashboard=dash_support_ops');
+    await page.goto('/#/dashboards?dashboard=dash_support_ops');
     await expect(page.getByRole('heading', { name: 'Support operations' })).toBeVisible();
   });
 
   test('traces: query chips filter rows and the keyboard opens the inspector', async ({ page }) => {
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await heading(page, 'Traces & Threads');
     await expect(page.locator('table tbody tr').first()).toBeVisible();
 
@@ -53,7 +53,7 @@ test.describe('ISH Studio end-to-end', () => {
       })
       .toBe(true);
 
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await expect(page.locator('table tbody tr').first()).toBeVisible();
     await page.keyboard.press('j');
     const dialog = page.getByRole('dialog');
@@ -67,19 +67,36 @@ test.describe('ISH Studio end-to-end', () => {
     await expect(dialog).toBeHidden();
   });
 
+  test('hash deep links survive a page reload', async ({ page }) => {
+    await loadStarter(page);
+
+    await page.goto('/#/prompts?prompt=prompt_support_reply');
+    await heading(page, 'Prompts');
+    await expect(page.getByText('support-reply', { exact: true }).first()).toBeVisible();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await heading(page, 'Prompts');
+    await expect(page.getByText('support-reply', { exact: true }).first()).toBeVisible();
+
+    await page.goto('/#/playground');
+    await heading(page, 'Playground');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await heading(page, 'Playground');
+    await expect(page).toHaveURL(/#\/playground/);
+  });
+
   test('command palette navigates with the keyboard', async ({ page }) => {
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await heading(page, 'Traces & Threads');
     await page.keyboard.press('Control+k');
     const input = page.getByRole('combobox', { name: 'Search commands' });
     await input.fill('Annotation Queues');
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/queues/);
+    await expect(page).toHaveURL(/#\/queues/);
     await heading(page, 'Annotation Queues');
   });
 
   test('playground streams a reply and records a trace', async ({ page }) => {
-    await page.goto('/playground');
+    await page.goto('/#/playground');
     await heading(page, 'Playground');
     const composer = page.getByPlaceholder('Ask anything, or describe the task you want the agent to handle…');
     await composer.fill('Summarize the telemetry in this workspace.');
@@ -88,13 +105,13 @@ test.describe('ISH Studio end-to-end', () => {
     await expect(page.getByText('Here is the telemetry available in this workspace:').first()).toBeVisible();
     await expect(page.getByRole('button', { name: /Inspect trace/ })).toBeVisible();
 
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await expect(page.locator('table tbody tr').first()).toContainText('studio-chat');
   });
 
   test('prompts: history diff restores an earlier version as a new commit', async ({ page }) => {
     await loadStarter(page);
-    await page.goto('/prompts?prompt=prompt_support_reply');
+    await page.goto('/#/prompts?prompt=prompt_support_reply');
     await heading(page, 'Prompts');
     await expect(page.getByText('support-reply', { exact: true }).first()).toBeVisible();
     await page.getByRole('tab', { name: /History/ }).click();
@@ -108,7 +125,7 @@ test.describe('ISH Studio end-to-end', () => {
 
   test('datasets: a new example is saved and listed', async ({ page }) => {
     await loadStarter(page);
-    await page.goto('/datasets?dataset=ds_support_qa');
+    await page.goto('/#/datasets?dataset=ds_support_qa');
     await heading(page, 'Datasets');
     await expect(page.getByRole('heading', { name: 'Support QA golden set' })).toBeVisible();
     await page.getByRole('button', { name: 'Add example' }).first().click();
@@ -127,7 +144,7 @@ test.describe('ISH Studio end-to-end', () => {
 
   test('evaluators: code evaluator test runner returns a result', async ({ page }) => {
     await loadStarter(page);
-    await page.goto('/evaluators');
+    await page.goto('/#/evaluators');
     await heading(page, 'Evaluators');
     await page.getByPlaceholder('Search evaluators').fill('Tone guard');
     await expect(page.getByRole('heading', { name: 'Tone guard (code)', exact: true })).toBeVisible();
@@ -143,7 +160,7 @@ test.describe('ISH Studio end-to-end', () => {
 
   test('experiments: compare view filters rows and highlights differences', async ({ page }) => {
     await loadStarter(page);
-    await page.goto('/experiments?tab=compare&compare=exp_baseline,exp_candidate');
+    await page.goto('/#/experiments?tab=compare&compare=exp_baseline,exp_candidate');
     await expect(page.getByRole('heading', { name: 'Row-by-row comparison' })).toBeVisible();
     await expect(page.getByText('Baseline — support-reply v2').first()).toBeVisible();
     await expect(page.getByText('Candidate — support-reply v3').first()).toBeVisible();
@@ -160,7 +177,7 @@ test.describe('ISH Studio end-to-end', () => {
 
   test('annotation queues: a review scores, comments and advances', async ({ page }) => {
     await loadStarter(page);
-    await page.goto('/queues?queue=q_support_qa');
+    await page.goto('/#/queues?queue=q_support_qa');
     await heading(page, 'Annotation Queues');
     await page.getByRole('button', { name: 'Start review' }).click();
     const dialog = page.getByRole('dialog');
@@ -183,7 +200,7 @@ test.describe('ISH Studio end-to-end', () => {
 
   test('insights: analysis groups traces into clusters', async ({ page }) => {
     await loadStarter(page);
-    await page.goto('/insights');
+    await page.goto('/#/insights');
     await heading(page, 'Insights');
     await page.getByRole('button', { name: /Analyze traces/ }).first().click();
     await expect(page.getByText(/Insight report created|Report created with local clustering/)).toBeVisible({ timeout: 20_000 });
@@ -193,7 +210,7 @@ test.describe('ISH Studio end-to-end', () => {
   });
 
   test('approvals: a reviewer note is required before a decision', async ({ page }) => {
-    await page.goto('/approvals?approval=apr_2b8e44');
+    await page.goto('/#/approvals?approval=apr_2b8e44');
     await heading(page, 'Approvals');
     const approve = page.getByRole('button', { name: 'Approve', exact: true });
     await expect(approve).toBeVisible();
@@ -211,7 +228,7 @@ test.describe('ISH Studio end-to-end', () => {
 
   test('automations: toggling a rule persists across reloads', async ({ page }) => {
     await loadStarter(page);
-    await page.goto('/automations');
+    await page.goto('/#/automations');
     await heading(page, 'Automation Rules');
     const toggle = page.getByRole('switch').first();
     await expect(toggle).toBeVisible();
@@ -261,12 +278,12 @@ test.describe('ISH Studio end-to-end', () => {
     });
     await expect(page.getByText(/Imported \d+ items?/)).toBeVisible();
 
-    await page.goto('/datasets?dataset=ds_e2e_import');
+    await page.goto('/#/datasets?dataset=ds_e2e_import');
     await expect(page.getByRole('heading', { name: 'Imported E2E set' })).toBeVisible();
   });
 
   test('theme preference toggles to dark and persists', async ({ page }) => {
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await heading(page, 'Traces & Threads');
     await page.getByRole('button', { name: 'Toggle color theme' }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
@@ -277,7 +294,7 @@ test.describe('ISH Studio end-to-end', () => {
   });
 
   test('signing out returns to the connect screen', async ({ page }) => {
-    await page.goto('/analytics');
+    await page.goto('/#/analytics');
     await heading(page, 'Analytics');
     await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByRole('heading', { name: 'Connect to ish-server' })).toBeVisible();

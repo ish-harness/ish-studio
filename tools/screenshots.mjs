@@ -36,7 +36,7 @@ const shot = async (page, name) => {
 };
 
 const goto = async (page, path, wait = 1000) => {
-  await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle', timeout: 30000 }).catch((err) => console.log('  goto issue', path, err.message.slice(0, 80)));
+  await page.goto(`${BASE}/#${path}`, { waitUntil: 'networkidle', timeout: 30000 }).catch((err) => console.log('  goto issue', path, err.message.slice(0, 80)));
   await page.waitForTimeout(wait);
 };
 

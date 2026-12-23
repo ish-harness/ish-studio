@@ -22,7 +22,15 @@ npm run preview         # http://127.0.0.1:4173
 
 Open Studio and sign in with an `ish-server` API key. The key is kept in `sessionStorage` only and sent as the `X-Ish-Key` header. After the first sign-in, run **Load starter content** from the command palette (`Ctrl/Cmd+K`) to add sample datasets, prompts, evaluators, experiments, annotation queues, dashboards, alerts, automations, insights and model configs.
 
-The Vite development and preview servers proxy `/api` to `ISH_SERVER_URL` (default `http://127.0.0.1:8080`). For a static deployment, set `VITE_ISH_SERVER_URL` to the reachable `ish-server` origin before building and configure the server's CORS policy to allow the deployed Studio origin.
+Studio uses hash routing (`/#/traces`, `/#/playground`, …). Every route lives under `/`, so deep links and page reloads work when `ish-server` `0.2.0` serves `dist/` directly from `ISH_STUDIO_UI_DIR` without a fallback for unknown paths.
+
+```sh
+npm run build
+ISH_STUDIO_UI_DIR=./dist ISH_ADMIN_API_KEY=<32+ character key> ish-server serve --host 127.0.0.1 --port 8787 --db ./ish.db
+# open http://127.0.0.1:8787/ and sign in with the same key
+```
+
+The Vite development and preview servers proxy `/api` to `ISH_SERVER_URL` (default `http://127.0.0.1:8080`). For a static deployment on another origin, set `VITE_ISH_SERVER_URL` to the reachable `ish-server` origin before building and configure the server's CORS policy to allow the deployed Studio origin.
 
 ## Scripts
 
@@ -36,6 +44,7 @@ The Vite development and preview servers proxy `/api` to `ISH_SERVER_URL` (defau
 | `npm run test:e2e` | Playwright end-to-end tests at desktop (1440×900), tablet (834×1194) and mobile (390×844). Starts the mock API and a preview build automatically. |
 | `npm run mock` | Local mock of the ish-server 0.2.0 HTTP API (`tools/mock-server.mjs`, development and test tooling only; not shipped). |
 | `npm run screenshots` | Capture the review screenshots in `screenshots/v2/` (requires the mock API and a preview server on port 3000, or set `BASE_URL`). |
+| `npm run smoke:live` | Smoke test a running `ish-server` `0.2.0` that serves `dist/` (set `ISH_ADMIN_API_KEY` and optional `LIVE_URL`, default `http://127.0.0.1:8787`): sign-in, `/#/traces` and `/#/playground` reloads, live `/api/status`, `/api/traces`, `/api/analytics` and `/api/chat/stream`, with no 404s or console errors. |
 
 For end-to-end tests, install the browser once with `npx playwright install chromium`. `E2E_BASE_URL` overrides the default `http://127.0.0.1:4173` target.
 
@@ -75,7 +84,8 @@ src/
   api/            HTTP client, SSE parser, response normalizers, Studio types
     studio/       IndexedDB stores, repositories, hooks, seed data, evaluators,
                   queue helpers, automation engine
-  app/            App shell, routing, providers, workspace store, command palette
+  app/            App shell, hash router with lazy page chunks, providers,
+                  workspace store, command palette
   components/ui/  Shared design system (buttons, dialogs, drawer, table, tabs,
                   code editor, JSON view, markdown, toasts, …)
   features/       One folder per product area (traces, analytics, dashboards,

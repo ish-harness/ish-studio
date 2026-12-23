@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { toast } from '../../app/store';
 import { copyText } from '../../lib/clipboard';
 import { cn } from '../../lib/cn';
 import { Button, type ButtonProps } from './Button';
@@ -25,7 +26,6 @@ export function CopyButton({ text, label = 'Copy', iconOnly, showToast = false, 
     const ok = await copyText(value);
     setCopied(ok);
     if (showToast || !ok) {
-      const { toast } = await import('../../app/store');
       if (ok) toast('Copied to clipboard');
       else toast('Could not copy automatically', { description: 'Select the text and copy it manually.', tone: 'error' });
     }

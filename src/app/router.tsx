@@ -1,33 +1,53 @@
-import { Link, Outlet, createRootRoute, createRoute, createRouter, redirect } from '@tanstack/react-router';
+import { Suspense, lazy } from 'react';
+import {
+  Link,
+  Outlet,
+  createHashHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  redirect,
+} from '@tanstack/react-router';
+import { Spinner } from '../components/ui/Spinner';
 import { AppShell } from './shell';
-import { AnalyticsPage } from '../features/analytics/AnalyticsPage';
-import { TracesPage } from '../features/traces/TracesPage';
-import { DashboardsPage } from '../features/dashboards/DashboardsPage';
-import { InsightsPage } from '../features/insights/InsightsPage';
-import { AlertsPage } from '../features/alerts/AlertsPage';
-import { DatasetsPage } from '../features/datasets/DatasetsPage';
-import { ExperimentsPage } from '../features/experiments/ExperimentsPage';
-import { EvaluatorsPage } from '../features/evaluators/EvaluatorsPage';
-import { QueuesPage } from '../features/queues/QueuesPage';
-import { PromptsPage } from '../features/prompts/PromptsPage';
-import { PlaygroundPage } from '../features/playground/PlaygroundPage';
-import { ModelConfigsPage } from '../features/models/ModelConfigsPage';
-import { SessionsPage } from '../features/runtime/SessionsPage';
-import { WorkflowsPage } from '../features/runtime/WorkflowsPage';
-import { ApprovalsPage } from '../features/runtime/ApprovalsPage';
-import { SideEffectsPage } from '../features/runtime/SideEffectsPage';
-import { CheckpointsPage } from '../features/runtime/CheckpointsPage';
-import { BlackboardPage } from '../features/runtime/BlackboardPage';
-import { SkillsPage } from '../features/runtime/SkillsPage';
-import { KeysPage } from '../features/governance/KeysPage';
-import { AuditPage } from '../features/governance/AuditPage';
-import { QuotasPage } from '../features/governance/QuotasPage';
-import { AutomationsPage } from '../features/automations/AutomationsPage';
+
+// Pages load on demand so each feature area ships in its own chunk.
+const AnalyticsPage = lazy(() => import('../features/analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
+const TracesPage = lazy(() => import('../features/traces/TracesPage').then((m) => ({ default: m.TracesPage })));
+const DashboardsPage = lazy(() => import('../features/dashboards/DashboardsPage').then((m) => ({ default: m.DashboardsPage })));
+const InsightsPage = lazy(() => import('../features/insights/InsightsPage').then((m) => ({ default: m.InsightsPage })));
+const AlertsPage = lazy(() => import('../features/alerts/AlertsPage').then((m) => ({ default: m.AlertsPage })));
+const DatasetsPage = lazy(() => import('../features/datasets/DatasetsPage').then((m) => ({ default: m.DatasetsPage })));
+const ExperimentsPage = lazy(() => import('../features/experiments/ExperimentsPage').then((m) => ({ default: m.ExperimentsPage })));
+const EvaluatorsPage = lazy(() => import('../features/evaluators/EvaluatorsPage').then((m) => ({ default: m.EvaluatorsPage })));
+const QueuesPage = lazy(() => import('../features/queues/QueuesPage').then((m) => ({ default: m.QueuesPage })));
+const PromptsPage = lazy(() => import('../features/prompts/PromptsPage').then((m) => ({ default: m.PromptsPage })));
+const PlaygroundPage = lazy(() => import('../features/playground/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage })));
+const ModelConfigsPage = lazy(() => import('../features/models/ModelConfigsPage').then((m) => ({ default: m.ModelConfigsPage })));
+const SessionsPage = lazy(() => import('../features/runtime/SessionsPage').then((m) => ({ default: m.SessionsPage })));
+const WorkflowsPage = lazy(() => import('../features/runtime/WorkflowsPage').then((m) => ({ default: m.WorkflowsPage })));
+const ApprovalsPage = lazy(() => import('../features/runtime/ApprovalsPage').then((m) => ({ default: m.ApprovalsPage })));
+const SideEffectsPage = lazy(() => import('../features/runtime/SideEffectsPage').then((m) => ({ default: m.SideEffectsPage })));
+const CheckpointsPage = lazy(() => import('../features/runtime/CheckpointsPage').then((m) => ({ default: m.CheckpointsPage })));
+const BlackboardPage = lazy(() => import('../features/runtime/BlackboardPage').then((m) => ({ default: m.BlackboardPage })));
+const SkillsPage = lazy(() => import('../features/runtime/SkillsPage').then((m) => ({ default: m.SkillsPage })));
+const KeysPage = lazy(() => import('../features/governance/KeysPage').then((m) => ({ default: m.KeysPage })));
+const AuditPage = lazy(() => import('../features/governance/AuditPage').then((m) => ({ default: m.AuditPage })));
+const QuotasPage = lazy(() => import('../features/governance/QuotasPage').then((m) => ({ default: m.QuotasPage })));
+const AutomationsPage = lazy(() => import('../features/automations/AutomationsPage').then((m) => ({ default: m.AutomationsPage })));
 
 function RootLayout() {
   return (
     <AppShell>
-      <Outlet />
+      <Suspense
+        fallback={
+          <div className="flex justify-center py-24">
+            <Spinner label="Loading page…" />
+          </div>
+        }
+      >
+        <Outlet />
+      </Suspense>
     </AppShell>
   );
 }
@@ -94,6 +114,10 @@ const pageRoutes = PAGE_DEFS.map(([path, component]) =>
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([indexRoute, ...pageRoutes]),
+  // Hash history keeps every route on `/` (for example `/#/traces`), so deep
+  // links and page reloads work when ish-server serves `dist/` directly from
+  // ISH_STUDIO_UI_DIR without an index.html fallback for unknown paths.
+  history: createHashHistory(),
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,
 });

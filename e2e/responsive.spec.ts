@@ -43,7 +43,7 @@ test.describe('Responsive layout', () => {
 
     for (const [path, title] of ROUTES) {
       problems.length = 0;
-      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await page.goto(`/#${path}`, { waitUntil: 'domcontentloaded' });
       await heading(page, title);
       await page.waitForTimeout(250);
 
@@ -61,7 +61,7 @@ test.describe('Responsive layout', () => {
 
   test('navigation adapts to the viewport', async ({ page }, testInfo) => {
     const isMobile = testInfo.project.name === 'mobile';
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await heading(page, 'Traces & Threads');
 
     if (isMobile) {
@@ -70,19 +70,19 @@ test.describe('Responsive layout', () => {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await dialog.getByRole('link', { name: /Annotation Queues/ }).click();
-      await expect(page).toHaveURL(/\/queues/);
+      await expect(page).toHaveURL(/#\/queues/);
       await heading(page, 'Annotation Queues');
     } else {
       const nav = page.getByRole('navigation').first();
       await expect(nav).toBeVisible();
       await nav.getByRole('link', { name: /Annotation Queues/ }).click();
-      await expect(page).toHaveURL(/\/queues/);
+      await expect(page).toHaveURL(/#\/queues/);
       await heading(page, 'Annotation Queues');
     }
   });
 
   test('trace results use cards on mobile and the table on larger screens', async ({ page }, testInfo) => {
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await heading(page, 'Traces & Threads');
     if (testInfo.project.name === 'mobile') {
       await expect(page.locator('main table')).toBeHidden();
@@ -94,19 +94,19 @@ test.describe('Responsive layout', () => {
   });
 
   test('command palette opens from the keyboard', async ({ page }) => {
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await heading(page, 'Traces & Threads');
     await page.keyboard.press('Control+k');
     const input = page.getByRole('combobox', { name: 'Search commands' });
     await expect(input).toBeVisible();
     await input.fill('Dashboards');
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/dashboards/);
+    await expect(page).toHaveURL(/#\/dashboards/);
     await heading(page, 'Dashboards');
   });
 
   test('theme toggle works and persists', async ({ page }) => {
-    await page.goto('/traces');
+    await page.goto('/#/traces');
     await heading(page, 'Traces & Threads');
     await page.getByRole('button', { name: 'Toggle color theme' }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);

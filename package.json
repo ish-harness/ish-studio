@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "mock": "node tools/mock-server.mjs",
-    "screenshots": "node tools/screenshots.mjs"
+    "screenshots": "node tools/screenshots.mjs",
+    "smoke:live": "node tools/live-smoke.mjs"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
